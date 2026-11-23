@@ -111,18 +111,18 @@ def teclado(falta):
     y = 170
     for i, c in enumerate("ASDFGHJKL"):
         s.append(tecla(72 + i*44, y, 38, c))
-    s.append(tecla(468, y, 82, "Enter", ausente=(falta == "enter"), fs=16))
+    s.append(tecla(468, y, 82, "", ausente=(falta == "enter"), fs=16))
     y = 218
     s.append(tecla(60, y, 56, "⇧"))
     for i, c in enumerate("ZXCVBNM,."):
         s.append(tecla(122 + i*44, y, 38, c))
     s.append(tecla(518, y, 32, "?", fs=16))
     y = 266
-    s.append(tecla(60, y, 56, "Ctrl", fs=15))
-    s.append(tecla(122, y, 50, "Alt", fs=15))
+    s.append(tecla(60, y, 56, "", fs=15))
+    s.append(tecla(122, y, 50, "", fs=15))
     s.append(tecla(178, y, 248, "", ausente=(falta == "espaco")))
-    s.append(tecla(432, y, 50, "Alt", fs=15))
-    s.append(tecla(488, y, 62, "Ctrl", fs=15))
+    s.append(tecla(432, y, 50, "", fs=15))
+    s.append(tecla(488, y, 62, "", fs=15))
     return "".join(s)
 
 # ---------------- RELÓGIO ----------------
@@ -225,24 +225,11 @@ body { font-family: 'DejaVu Sans', 'Liberation Sans', sans-serif; background: #f
 
 def main():
     pages = []
-    chips = "".join(f'<span style="background:{c}">{n}</span>' for n, c, _ in ITENS)
-    pages.append(f'<section class="slide cover"><h1>O que está faltando?</h1>'
-                 f'<p>Observe cada imagem com atenção e descubra a parte que está faltando no objeto.</p>'
-                 f'<div class="chips">{chips}</div></section>')
-    gab, n = [], 1
     for nome, cor, imgs in ITENS:
-        for i, (svg, resp) in enumerate(imgs):
-            n += 1
-            dots = "".join(f'<span style="border-color:{cor};background:{cor if j==i else "transparent"}"></span>' for j in range(3))
-            pages.append(
-                f'<section class="slide"><div class="top" style="background:{cor}"><h1>O que está faltando?</h1>'
-                f'<div class="tag">{nome} • {i+1}/3</div></div>'
-                f'<div class="card" style="border-color:{cor}"><svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg">{svg}</svg></div>'
-                f'<div class="dots">{dots}</div>'
-                f'<div class="ans">Resposta: ______________________</div></section>')
-            gab.append(f'<tr><td class="n">Slide {n}</td><td class="i">{nome} {i+1}</td><td>Falta {resp}</td></tr>')
-    pages.append('<section class="slide gab"><h1>Gabarito (para o adulto)</h1><table>' + "".join(gab) + '</table></section>')
-    html = f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>{CSS}</style></head><body>{"".join(pages)}</body></html>'
+        for svg, resp in imgs:
+            pages.append(f'<section class="slide only"><svg viewBox="0 0 600 440" xmlns="http://www.w3.org/2000/svg">{svg}</svg></section>')
+    css = CSS + ".only { background:#fff; justify-content:center; } .only svg { width: 1100px; height: 680px; }"
+    html = f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><style>{css}</style></head><body>{"".join(pages)}</body></html>'
     (OUT / "material.html").write_text(html, encoding="utf-8")
 
 if __name__ == "__main__":
