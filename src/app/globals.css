@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/*
+ * Cores do app. O tema claro/escuro troca sozinho conforme o celular/computador
+ * (configuração "prefers-color-scheme" do sistema). Cor principal: rosa.
+ */
+:root {
+  --bg: #fdf7fa;
+  --surface: #ffffff;
+  --text: #2a1a22;
+  --muted: #7a6670;
+  --border: #f1dde7;
+  --primary: #db2777;
+  --primary-soft: #fce7f3;
+  --on-primary: #ffffff;
+  --danger: #c81e1e;
+  --danger-soft: #fde8e8;
+  --success: #15803d;
+  --success-soft: #dcfce7;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #141014;
+    --surface: #1f191d;
+    --text: #f5eef2;
+    --muted: #b3a2ab;
+    --border: #33262e;
+    --primary: #f472b6;
+    --primary-soft: #3b1a2c;
+    --on-primary: #2a0a1a;
+    --danger: #f87171;
+    --danger-soft: #3a1717;
+    --success: #4ade80;
+    --success-soft: #12301d;
+    --warning: #fbbf24;
+    --warning-soft: #3a2a0c;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-primary: var(--primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-on-primary: var(--on-primary);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Componentes reutilizáveis: botões grandes (mín. 48px de altura) para tocar fácil. */
+@layer components {
+  .btn-primary {
+    @apply flex min-h-12 items-center justify-center rounded-2xl bg-primary px-6 text-base font-semibold text-on-primary transition active:scale-[0.98] disabled:opacity-60;
+  }
+  .btn-secondary {
+    @apply flex min-h-12 items-center justify-center rounded-2xl border border-border bg-surface px-6 text-base font-semibold text-text transition active:scale-[0.98] disabled:opacity-60;
+  }
+  .input {
+    @apply min-h-12 w-full rounded-2xl border border-border bg-surface px-4 text-base text-text outline-none focus:border-primary focus:ring-2 focus:ring-primary/30;
+  }
+  .card {
+    @apply rounded-3xl border border-border bg-surface p-5;
+  }
+}
