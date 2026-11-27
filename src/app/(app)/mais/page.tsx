@@ -40,6 +40,15 @@ export default function MaisPage() {
             </span>
           </a>
         </li>
+        <li>
+          <a href="/api/backup" className="flex min-h-16 items-center gap-4 px-5 py-3">
+            <span className="text-2xl" aria-hidden>🗄️</span>
+            <span className="flex-1">
+              <span className="block font-semibold">Baixar backup completo</span>
+              <span className="block text-sm text-muted">Todos os seus dados num arquivo (guarde em lugar seguro)</span>
+            </span>
+          </a>
+        </li>
       </ul>
       <form action={logout}>
         <button type="submit" className="btn-secondary w-full">Sair</button>
