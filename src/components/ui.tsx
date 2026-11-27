@@ -5,7 +5,7 @@ import { formatBRL } from "@/lib/format";
 /** Valor em R$, verde para entrada e normal para saída. */
 export function Money({ cents, className = "", colored = true }: { cents: number; className?: string; colored?: boolean }) {
   const color = colored && cents > 0 ? "text-success" : "";
-  return <span className={`tabular-nums ${color} ${className}`}>{formatBRL(cents)}</span>;
+  return <span className={`sensitive tabular-nums ${color} ${className}`}>{formatBRL(cents)}</span>;
 }
 
 export function BackLink({ href, label = "Voltar" }: { href: string; label?: string }) {

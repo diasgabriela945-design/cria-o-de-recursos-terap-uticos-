@@ -7,18 +7,18 @@ import { capitalize, monthLabel } from "@/lib/month";
 import type { BudgetLevel } from "@/lib/dashboard";
 
 /** Gastos por categoria: barras horizontais, uma cor só (o nome identifica a categoria). */
-export function CategoryBars({ items }: { items: { label: string; icon: string; cents: number; href?: string }[] }) {
+export function CategoryBars({ items, hideValues = false }: { items: { label: string; icon: string; cents: number; href?: string }[]; hideValues?: boolean }) {
   const max = Math.max(1, ...items.map((i) => i.cents));
   const total = items.reduce((s, i) => s + i.cents, 0);
   return (
     <ul className="flex flex-col gap-3" aria-label="Gastos por categoria">
       {items.map((i) => (
         <li key={i.label}>
-          <a href={i.href} className="group block" title={`${i.label}: ${formatBRL(i.cents)} (${Math.round((i.cents / total) * 100)}%)`}>
+          <a href={i.href} className="group block" title={hideValues ? i.label : `${i.label}: ${formatBRL(i.cents)} (${Math.round((i.cents / total) * 100)}%)`}>
             <div className="flex items-baseline justify-between gap-2 text-sm">
               <span className="truncate"><span aria-hidden>{i.icon}</span> {i.label}</span>
               <span className="shrink-0 font-semibold tabular-nums">
-                {formatBRL(i.cents)} <span className="font-normal text-muted">· {Math.round((i.cents / total) * 100)}%</span>
+                <span className="sensitive">{formatBRL(i.cents)}</span> <span className="font-normal text-muted">· {Math.round((i.cents / total) * 100)}%</span>
               </span>
             </div>
             <div className="mt-1 h-2.5 rounded-full bg-chart-grid">
@@ -33,7 +33,7 @@ export function CategoryBars({ items }: { items: { label: string; icon: string; 
 }
 
 /** Evolução dos últimos meses: entradas (azul) e saídas (rosa) lado a lado, com legenda e tabela. */
-export function MonthlyChart({ series }: { series: { month: string; incomeCents: number; expenseCents: number }[] }) {
+export function MonthlyChart({ series, hideValues = false }: { series: { month: string; incomeCents: number; expenseCents: number }[]; hideValues?: boolean }) {
   const max = Math.max(1, ...series.flatMap((s) => [s.incomeCents, s.expenseCents]));
   const short = (m: string) => capitalize(monthLabel(m).slice(0, 3));
   return (
@@ -48,10 +48,10 @@ export function MonthlyChart({ series }: { series: { month: string; incomeCents:
           <div key={s.month} className="flex h-full flex-1 items-end justify-center gap-[2px]">
             <div className="w-full max-w-6 rounded-t bg-chart-income hover:opacity-80"
               style={{ height: `${(s.incomeCents / max) * 100}%`, minHeight: s.incomeCents ? 2 : 0 }}
-              title={`${capitalize(monthLabel(s.month))} — entradas: ${formatBRL(s.incomeCents)}`} />
+              title={hideValues ? undefined : `${capitalize(monthLabel(s.month))} — entradas: ${formatBRL(s.incomeCents)}`} />
             <div className="w-full max-w-6 rounded-t bg-chart-expense hover:opacity-80"
               style={{ height: `${(s.expenseCents / max) * 100}%`, minHeight: s.expenseCents ? 2 : 0 }}
-              title={`${capitalize(monthLabel(s.month))} — saídas: ${formatBRL(s.expenseCents)}`} />
+              title={hideValues ? undefined : `${capitalize(monthLabel(s.month))} — saídas: ${formatBRL(s.expenseCents)}`} />
           </div>
         ))}
       </div>
@@ -66,8 +66,8 @@ export function MonthlyChart({ series }: { series: { month: string; incomeCents:
             {series.map((s) => (
               <tr key={s.month} className="border-t border-border">
                 <td className="py-1">{capitalize(monthLabel(s.month))}</td>
-                <td className="text-right">{formatBRL(s.incomeCents)}</td>
-                <td className="text-right">{formatBRL(s.expenseCents)}</td>
+                <td className="text-right"><span className="sensitive">{formatBRL(s.incomeCents)}</span></td>
+                <td className="text-right"><span className="sensitive">{formatBRL(s.expenseCents)}</span></td>
               </tr>
             ))}
           </tbody>
@@ -95,7 +95,7 @@ export function BudgetBar({ spentCents, limitCents, pct, level }: { spentCents: 
         <span className={level === "ok" ? "text-muted" : level === "warning" ? "font-medium text-warning" : "font-medium text-danger"}>
           {LEVEL[level].label || `${pct}% usado`}{level !== "ok" && ` (${pct}%)`}
         </span>
-        <span className="tabular-nums text-muted">{formatBRL(spentCents)} de {formatBRL(limitCents)}</span>
+        <span className="sensitive tabular-nums text-muted">{formatBRL(spentCents)} de {formatBRL(limitCents)}</span>
       </div>
     </div>
   );

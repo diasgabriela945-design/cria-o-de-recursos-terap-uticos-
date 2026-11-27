@@ -153,3 +153,61 @@ export async function getGoals(): Promise<Goal[]> {
       .sort((a, b) => (a.date < b.date ? 1 : -1)),
   }));
 }
+
+// ------------------------------------------------------- fixos e investimentos
+
+export interface FixedBillRow {
+  id: string; name: string; amount_cents: number; due_day: number;
+  category_id: string | null; account_id: string | null; active: boolean;
+}
+
+export async function getFixedBills(): Promise<FixedBillRow[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("fixed_bills").select("*").order("due_day").order("name");
+  return (data ?? []).map((b) => ({ ...b, amount_cents: Number(b.amount_cents) }));
+}
+
+export async function getBillPayments(month: string) {
+  const supabase = await createClient();
+  const { data } = await supabase.from("fixed_bill_payments").select("*").eq("month", `${month}-01`);
+  return (data ?? []).map((p) => ({ ...p, amount_cents: Number(p.amount_cents) })) as
+    { id: string; bill_id: string; amount_cents: number; paid_on: string; transaction_id: string | null }[];
+}
+
+export interface PlannedRow {
+  id: string; expense_type: "fixed" | "variable"; description: string;
+  planned_cents: number; actual_cents: number | null; position: number;
+}
+
+export async function getPlannedItems(month: string): Promise<PlannedRow[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("planned_items").select("*").eq("month", `${month}-01`).order("position").order("created_at");
+  return (data ?? []).map((i) => ({
+    ...i, planned_cents: Number(i.planned_cents), actual_cents: i.actual_cents === null ? null : Number(i.actual_cents),
+  }));
+}
+
+export interface Investment {
+  id: string; name: string; type: string; color: string;
+  movements: { id: string; date: string; amount_cents: number; note: string | null }[];
+}
+
+export async function getInvestments(): Promise<Investment[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("investments").select("id, name, type, color, investment_movements(id, date, amount_cents, note)").order("created_at");
+  if (error) return []; // tabela ainda não criada (ver needsMigration)
+  return (data ?? []).map((i) => ({
+    id: i.id, name: i.name, type: i.type, color: i.color,
+    movements: ((i.investment_movements ?? []) as { id: string; date: string; amount_cents: number; note: string | null }[])
+      .map((m) => ({ ...m, amount_cents: Number(m.amount_cents) }))
+      .sort((a, b) => (a.date < b.date ? 1 : -1)),
+  }));
+}
+
+/** true se o arquivo 0002_fixos_investimentos.sql ainda não foi rodado no Supabase. */
+export const needsMigration0002 = cache(async (): Promise<boolean> => {
+  const supabase = await createClient();
+  const { error } = await supabase.from("investments").select("id").limit(1);
+  return !!error && (error.code === "PGRST205" || error.code === "42P01" || /does not exist|schema cache/i.test(error.message));
+});

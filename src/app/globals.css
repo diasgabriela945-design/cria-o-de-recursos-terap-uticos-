@@ -93,3 +93,9 @@ body {
     @apply rounded-3xl border border-border bg-surface p-5;
   }
 }
+
+/* Olhinho: valores ocultos ficam borrados (e não podem ser selecionados) */
+.values-hidden .sensitive {
+  filter: blur(8px);
+  user-select: none;
+}

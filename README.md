@@ -4,7 +4,7 @@ App pessoal de controle financeiro (uso exclusivo de uma pessoa). Funciona no
 celular, no tablet e no computador, e pode ser instalado na tela inicial (PWA).
 
 > Este README será completado ao final do projeto (backup, publicação etc.).
-> Já pronto: **(a)** estrutura e login · **(b)** lançamentos, contas/cartões, categorias e exportação CSV · **(c)** aba Fatura com importação de arquivo · **(e)** painel, orçamento e metas.
+> Já pronto: **(a)** estrutura e login · **(b)** lançamentos, contas/cartões, categorias e exportação CSV · **(c)** aba Fatura com importação de arquivo · **(e)** painel, orçamento e metas · gastos fixos/variáveis, investimentos e olhinho para ocultar valores.
 
 ## Tecnologias
 - **Next.js + TypeScript**: telas e servidor no mesmo projeto.
@@ -91,6 +91,22 @@ Abra http://localhost:3000 no navegador e entre com o e-mail e a senha que você
   e de **100%** (🚨). No mês atual, se nada foi definido, os limites do mês anterior são copiados.
 - **Mais → Metas de economia**: crie metas (valor e prazo), registre quanto guardou ou retirou e
   acompanhe a barra de progresso. Com prazo, o app calcula quanto guardar por mês.
+
+### Gastos fixos e variáveis, investimentos e olhinho
+> ⚠️ Estas funções precisam do arquivo `supabase/migrations/0002_fixos_investimentos.sql` rodado no
+> Supabase (SQL Editor → New query → colar → Run), uma única vez. Enquanto não rodar, o app mostra um aviso.
+
+- **Mais → Gastos fixos e variáveis**:
+  - topo: quanto foi para gastos **fixos** e **variáveis** no mês (pela categoria de cada lançamento;
+    mude o tipo da categoria em Mais → Categorias);
+  - aba **Contas fixas**: cadastre aluguel, internet, academia etc. com valor e dia de vencimento.
+    Todo mês aparecem como ⏳ A vencer, ⚠️ Atrasada ou ✅ Paga. Ao marcar como paga você pode
+    criar o lançamento da despesa automaticamente (e desmarcar apaga esse lançamento);
+  - aba **Planejamento**: planilha do mês com descrição, valor previsto e valor gasto, separada em
+    fixos e variáveis. Salva sozinha. Dá para copiar a planilha do mês anterior.
+- **Mais → Investimentos**: cadastre cada investimento e registre aplicações e resgates. O app mostra
+  o total aplicado (não mexe no saldo das contas e não calcula rendimentos).
+- **Olhinho 👁️ na tela inicial**: toque para borrar/mostrar os valores. A escolha fica salva neste aparelho.
 
 Formatos aceitos: **CSV** (Nubank fatura e conta, e CSVs com colunas de data, descrição e valor) e **OFX**.
 PDF ainda não é aceito.

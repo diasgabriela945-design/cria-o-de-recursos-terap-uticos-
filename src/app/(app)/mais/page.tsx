@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/PageHeader";
 export const metadata = { title: "Mais" };
 
 const items = [
+  { href: "/fixos", icon: "📌", title: "Gastos fixos e variáveis", desc: "Contas fixas do mês e planilha de planejamento" },
+  { href: "/investimentos", icon: "🌱", title: "Investimentos", desc: "Quanto você aplicou em cada investimento" },
   { href: "/orcamento", icon: "📊", title: "Orçamento do mês", desc: "Limite por categoria, com alertas de 80% e 100%" },
   { href: "/metas", icon: "🎯", title: "Metas de economia", desc: "Junte dinheiro para seus objetivos" },
   { href: "/mais/contas", icon: "🏦", title: "Contas e cartões", desc: "Nubank, Bradesco, dinheiro; fechamento e vencimento" },

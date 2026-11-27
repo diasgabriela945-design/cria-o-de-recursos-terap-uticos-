@@ -17,6 +17,11 @@ function List({ title, items }: { title: string; items: Category[] }) {
             <Link href={`/mais/categorias/${c.id}`} className="flex min-h-14 items-center gap-3 px-5 py-2">
               <span className="flex h-9 w-9 items-center justify-center rounded-full" style={{ backgroundColor: c.color + "26" }} aria-hidden>{c.icon}</span>
               <span className="flex-1 font-medium">{c.name}</span>
+              {c.kind === "expense" && (
+                <span className={`rounded-full px-2 py-0.5 text-xs ${c.expense_type === "fixed" ? "bg-primary-soft text-primary" : "text-muted"}`}>
+                  {c.expense_type === "fixed" ? "Fixo" : "Variável"}
+                </span>
+              )}
               <span className="h-3 w-3 rounded-full" style={{ backgroundColor: c.color }} aria-hidden />
               <span className="text-muted" aria-hidden>›</span>
             </Link>

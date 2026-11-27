@@ -16,12 +16,15 @@ export interface Account {
   archived: boolean;
 }
 
+export type ExpenseType = "fixed" | "variable";
+
 export interface Category {
   id: string;
   name: string;
   kind: CategoryKind;
   color: string;
   icon: string;
+  expense_type?: ExpenseType; // só despesas: fixa ou variável
 }
 
 export interface Transaction {

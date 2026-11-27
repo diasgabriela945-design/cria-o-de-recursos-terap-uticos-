@@ -1,7 +1,9 @@
-import type { CategoryKind } from "./types";
+import type { CategoryKind, ExpenseType } from "./types";
 
 /** Categorias criadas automaticamente no primeiro acesso (todas editáveis depois). */
-export const DEFAULT_CATEGORIES: { name: string; kind: CategoryKind; icon: string; color: string }[] = [
+const FIXED = new Set(["Moradia", "Contas", "Assinaturas", "Educação"]);
+
+const BASE: { name: string; kind: CategoryKind; icon: string; color: string }[] = [
   { name: "Moradia", kind: "expense", icon: "🏠", color: "#8b5cf6" },
   { name: "Alimentação", kind: "expense", icon: "🍽️", color: "#f97316" },
   { name: "Mercado", kind: "expense", icon: "🛒", color: "#eab308" },
@@ -21,3 +23,7 @@ export const DEFAULT_CATEGORIES: { name: string; kind: CategoryKind; icon: strin
   { name: "Reembolso", kind: "income", icon: "↩️", color: "#14b8a6" },
   { name: "Outras receitas", kind: "income", icon: "➕", color: "#84cc16" },
 ];
+
+/** As categorias padrão, já marcadas como fixas ou variáveis. */
+export const DEFAULT_CATEGORIES: { name: string; kind: CategoryKind; icon: string; color: string; expense_type: ExpenseType }[] =
+  BASE.map((c) => ({ ...c, expense_type: FIXED.has(c.name) ? "fixed" : "variable" }));

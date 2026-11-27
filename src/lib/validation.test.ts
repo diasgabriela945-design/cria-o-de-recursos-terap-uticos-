@@ -52,6 +52,8 @@ describe("parseAccountForm", () => {
 describe("parseCategoryForm", () => {
   it("usa padrões quando ícone/cor faltam", () => {
     const r = parseCategoryForm(fd({ name: "Pets", kind: "expense", color: "rosa" }));
-    expect(r.ok && r.data).toEqual({ name: "Pets", kind: "expense", icon: "🏷️", color: "#db2777" });
+    expect(r.ok && r.data).toEqual({ name: "Pets", kind: "expense", icon: "🏷️", color: "#db2777", expense_type: "variable" });
+    const f = parseCategoryForm(fd({ name: "Escola", kind: "expense", expense_type: "fixed" }));
+    expect(f.ok && f.data.expense_type).toBe("fixed");
   });
 });

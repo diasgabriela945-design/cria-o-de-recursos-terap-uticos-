@@ -1,10 +1,17 @@
+import { cookies } from "next/headers";
 import Link from "next/link";
+import { EyeToggle } from "@/components/EyeToggle";
 import { BudgetBar, CategoryBars, MonthlyChart } from "@/components/charts";
 import { MonthNav } from "@/components/MonthNav";
 import { Money } from "@/components/ui";
 import { currentStatementMonth, statementDates } from "@/lib/billing";
 import { budgetStatus, goalProgress, monthlySeries, spendingByCategory } from "@/lib/dashboard";
-import { getAccounts, getBudgets, getCategories, getGoals, getStatementTransactions, getTransactions } from "@/lib/data";
+import {
+  getAccounts, getBillPayments, getBudgets, getCategories, getFixedBills, getGoals, getInvestments, getStatementTransactions, getTransactions,
+  needsMigration0002,
+} from "@/lib/data";
+import { MigrationNotice } from "@/components/MigrationNotice";
+import { billsOfMonth, investmentTotals, splitFixedVariable } from "@/lib/fixed";
 import { formatBRL, formatDate } from "@/lib/format";
 import { monthRange, parseMonth, shiftMonth, todayISO } from "@/lib/month";
 import { totals } from "@/lib/summary";
@@ -30,9 +37,15 @@ export default async function PainelPage({ searchParams }: { searchParams: SP })
   const [from] = monthRange(shiftMonth(month, -5));
   const [mFrom, mTo] = monthRange(month);
 
-  const [accounts, categories, txs, budgets, goals] = await Promise.all([
+  const hidden = (await cookies()).get("ocultar_valores")?.value === "1";
+  const missing0002 = await needsMigration0002();
+  const [accounts, categories, txs, budgets, goals, bills, payments, investments] = await Promise.all([
     getAccounts(), getCategories(), getTransactions({ from, to: mTo }), getBudgets(month), getGoals(),
+    getFixedBills(), getBillPayments(month), getInvestments(),
   ]);
+  const split = splitFixedVariable(txs.filter((t) => t.date >= mFrom && t.date <= mTo), categories);
+  const monthBills = billsOfMonth(bills, payments, month, today);
+  const invested = investmentTotals(investments.flatMap((i) => i.movements.map((m) => ({ investment_id: i.id, amount_cents: m.amount_cents })))).totalCents;
   const monthTxs = txs.filter((t) => t.date >= mFrom && t.date <= mTo);
   const sum = totals(monthTxs);
   const byCat = spendingByCategory(monthTxs);
@@ -69,11 +82,16 @@ export default async function PainelPage({ searchParams }: { searchParams: SP })
 
   return (
     <>
-      <header className="mb-4">
-        <h1 className="text-2xl font-bold">Olá! 👋</h1>
-        <p className="mt-1 text-muted">Hoje é {formatDate(today)}</p>
+      <div id="painel" className={hidden ? "values-hidden" : ""}>
+      <header className="mb-4 flex items-start justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Olá! 👋</h1>
+          <p className="mt-1 text-muted">Hoje é {formatDate(today)}</p>
+        </div>
+        <EyeToggle hidden={hidden} targetId="painel" />
       </header>
       <MonthNav month={month} basePath="/" params={{}} />
+      {missing0002 && <MigrationNotice />}
 
       <div className="flex flex-col gap-4">
         {alerts.length > 0 && (
@@ -135,7 +153,7 @@ export default async function PainelPage({ searchParams }: { searchParams: SP })
                         <span className="block">{b.card.name}</span>
                         <span className="block text-xs text-muted">Fatura atual · vence {formatDate(b.due)}</span>
                       </span>
-                      <span className="font-semibold tabular-nums">{formatBRL(b.cents)}</span>
+                      <span className="sensitive font-semibold tabular-nums">{formatBRL(b.cents)}</span>
                     </Link>
                   </li>
                 ))}
@@ -148,13 +166,44 @@ export default async function PainelPage({ searchParams }: { searchParams: SP })
           {catItems.length === 0 ? (
             <p className="text-sm text-muted">Nenhum gasto neste mês ainda.</p>
           ) : (
-            <CategoryBars items={catItems} />
+            <CategoryBars items={catItems} hideValues={hidden} />
           )}
         </Section>
 
         <Section title="Últimos 6 meses">
-          <MonthlyChart series={monthlySeries(txs, month, 6)} />
+          <MonthlyChart series={monthlySeries(txs, month, 6)} hideValues={hidden} />
         </Section>
+
+        <section className="grid grid-cols-2 gap-2">
+          <Link href={`/fixos?mes=${month}`} className="card px-4 py-3">
+            <p className="text-xs text-muted">Gastos fixos</p>
+            <Money cents={split.fixedCents} colored={false} className="font-semibold" />
+            <p className="mt-2 text-xs text-muted">Gastos variáveis</p>
+            <Money cents={split.variableCents} colored={false} className="font-semibold" />
+          </Link>
+          <Link href={`/fixos?mes=${month}`} className="card px-4 py-3">
+            <p className="text-xs text-muted">Contas fixas</p>
+            {monthBills.items.length === 0 ? (
+              <p className="mt-1 text-sm text-primary">Cadastrar ›</p>
+            ) : monthBills.pendingCount === 0 ? (
+              <p className="mt-1 font-semibold text-success">✅ Todas pagas</p>
+            ) : (
+              <>
+                <p className="font-semibold">{monthBills.pendingCount} a pagar</p>
+                <p className="mt-2 text-xs text-muted">Falta</p>
+                <Money cents={monthBills.remainingCents} colored={false} className="font-semibold" />
+              </>
+            )}
+          </Link>
+        </section>
+
+        <Link href="/investimentos" className="card flex items-center justify-between gap-3">
+          <span>
+            <span className="block text-lg font-semibold">🌱 Investimentos</span>
+            <span className="block text-sm text-muted">Total aplicado</span>
+          </span>
+          <Money cents={invested} colored={false} className="text-xl font-bold" />
+        </Link>
 
         <Section title="Metas de economia" action={<Link href="/metas" className="text-sm font-medium text-primary">Ver todas</Link>}>
           {goals.length === 0 ? (
@@ -170,7 +219,7 @@ export default async function PainelPage({ searchParams }: { searchParams: SP })
                     <Link href={`/metas/${g.id}`} className="block">
                       <div className="flex justify-between text-sm">
                         <span className="font-medium">{p.done ? "🎉 " : ""}{g.name}</span>
-                        <span className="tabular-nums text-muted">{formatBRL(p.savedCents)} de {formatBRL(g.target_cents)}</span>
+                        <span className="sensitive tabular-nums text-muted">{formatBRL(p.savedCents)} de {formatBRL(g.target_cents)}</span>
                       </div>
                       <div className="mt-1 h-3 overflow-hidden rounded-full bg-chart-grid" role="progressbar" aria-valuenow={p.pct} aria-valuemin={0} aria-valuemax={100} aria-label={`${g.name}: ${p.pct}%`}>
                         <div className="h-full rounded-full" style={{ width: `${p.pct}%`, backgroundColor: g.color }} />
@@ -182,6 +231,7 @@ export default async function PainelPage({ searchParams }: { searchParams: SP })
             </ul>
           )}
         </Section>
+      </div>
       </div>
     </>
   );

@@ -107,6 +107,7 @@ export interface CategoryInput {
   kind: CategoryKind;
   icon: string;
   color: string;
+  expense_type: "fixed" | "variable";
 }
 
 export function parseCategoryForm(fd: FormData): Result<CategoryInput> {
@@ -116,5 +117,6 @@ export function parseCategoryForm(fd: FormData): Result<CategoryInput> {
   const kind = str(fd, "kind") === "income" ? "income" : "expense";
   const icon = [...str(fd, "icon")].slice(0, 2).join("") || "🏷️";
   const color = /^#[0-9a-fA-F]{6}$/.test(str(fd, "color")) ? str(fd, "color") : "#db2777";
-  return { ok: true, data: { name, kind, icon, color } };
+  const expense_type = kind === "expense" && str(fd, "expense_type") === "fixed" ? "fixed" : "variable";
+  return { ok: true, data: { name, kind, icon, color, expense_type } };
 }
