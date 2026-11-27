@@ -13,6 +13,11 @@ describe("parseTransactionForm", () => {
     const r = parseTransactionForm(fd(base));
     expect(r.ok && r.data.amount_cents).toBe(-2590);
     expect(r.ok && r.data.installments).toBe(1);
+    expect(r.ok && r.data.statement_month).toBeNull();
+  });
+  it("aceita mês da fatura e tipo na edição", () => {
+    const r = parseTransactionForm(fd({ ...base, statement_month: "2026-12", kind: "refund" }));
+    expect(r.ok && [r.data.statement_month, r.data.kind]).toEqual(["2026-12", "refund"]);
   });
   it("receita fica positiva mesmo se digitar com sinal", () => {
     const r = parseTransactionForm(fd({ ...base, type: "income", amount: "-1.000,00" }));
@@ -24,6 +29,8 @@ describe("parseTransactionForm", () => {
     expect(parseTransactionForm(fd({ ...base, date: "26/11/2026" })).ok).toBe(false);
     expect(parseTransactionForm(fd({ ...base, account_id: "" })).ok).toBe(false);
     expect(parseTransactionForm(fd({ ...base, installments: "0" })).ok).toBe(false);
+    expect(parseTransactionForm(fd({ ...base, statement_month: "2026-13" })).ok).toBe(false);
+    expect(parseTransactionForm(fd({ ...base, kind: "hack" })).ok).toBe(false);
   });
 });
 

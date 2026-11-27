@@ -90,3 +90,13 @@ export function buildInstallments(
     statement_month: `${shiftMonth(first, i)}-01`,
   }));
 }
+
+/**
+ * Fatura mais relevante "hoje": a que ainda vai vencer. Se a fatura que fechou
+ * por último ainda não venceu, é ela (hora de pagar); senão, a fatura aberta.
+ */
+export function currentStatementMonth(todayISO: string, card: CardDays): string {
+  const open = statementMonthFor(todayISO, card);
+  const prev = shiftMonth(open, -1);
+  return todayISO <= statementDates(prev, card).due ? prev : open;
+}

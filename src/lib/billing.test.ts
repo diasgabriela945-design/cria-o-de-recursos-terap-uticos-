@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addMonthsToDate, buildInstallments, splitInstallments, statementDates, statementMonthFor } from "./billing";
+import { addMonthsToDate, buildInstallments, currentStatementMonth, splitInstallments, statementDates, statementMonthFor } from "./billing";
 
 const nubank = { closing_day: 3, due_day: 10 }; // fecha dia 3, vence dia 10
 const virada = { closing_day: 28, due_day: 5 }; // fecha 28, vence dia 5 do mês seguinte
@@ -56,5 +56,15 @@ describe("parcelas", () => {
     expect(p.map((x) => `${x.number}/${x.total}`)).toEqual(["1/3", "2/3", "3/3"]);
     expect(p.map((x) => x.date)).toEqual(["2026-11-20", "2026-12-20", "2027-01-20"]);
     expect(p.every((x) => x.amount_cents === -10000)).toBe(true);
+  });
+});
+
+describe("currentStatementMonth (qual fatura mostrar hoje)", () => {
+  it("antes do vencimento mostra a fatura fechada (hora de pagar)", () => {
+    expect(currentStatementMonth("2026-12-05", nubank)).toBe("2026-12"); // fechou 03/12, vence 10/12
+  });
+  it("depois do vencimento mostra a fatura aberta", () => {
+    expect(currentStatementMonth("2026-11-26", nubank)).toBe("2026-12");
+    expect(currentStatementMonth("2026-12-11", nubank)).toBe("2027-01");
   });
 });

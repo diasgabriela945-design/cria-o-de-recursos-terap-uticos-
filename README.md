@@ -4,7 +4,7 @@ App pessoal de controle financeiro (uso exclusivo de uma pessoa). Funciona no
 celular, no tablet e no computador, e pode ser instalado na tela inicial (PWA).
 
 > Este README será completado ao final do projeto (backup, publicação etc.).
-> Já pronto: **(a)** estrutura e login · **(b)** lançamentos, contas/cartões, categorias e exportação CSV.
+> Já pronto: **(a)** estrutura e login · **(b)** lançamentos, contas/cartões, categorias e exportação CSV · **(c)** aba Fatura com importação de arquivo.
 
 ## Tecnologias
 - **Next.js + TypeScript**: telas e servidor no mesmo projeto.
@@ -69,6 +69,23 @@ Abra http://localhost:3000 no navegador e entre com o e-mail e a senha que você
 3. **Mais → Categorias**: crie, renomeie ou mude cores e ícones.
 4. **Exportar**: em Lançamentos (mês filtrado) ou em Mais → "Exportar tudo (backup CSV)".
 
+### Aba Fatura (conferir a fatura do cartão)
+1. **Baixe a fatura no app do banco.** Nubank: abra a fatura do mês → "Exportar fatura" (arquivo CSV).
+   Passe o arquivo para o computador (por e-mail, Google Drive, WhatsApp Web etc.).
+2. No app: **Fatura → escolha o cartão e o mês → "Importar fatura"** → selecione o arquivo.
+   Confira a prévia (categorias sugeridas, itens repetidos desmarcados) e toque em **Importar**.
+3. **Digite o total da fatura** (como aparece no app do banco) e toque em **Conferir**:
+   - ✅ "A fatura bate!" — tudo certo;
+   - ⚠️ "Faltam R$ X" ou "Há R$ X a mais" — o app mostra parcelas que deveriam estar na fatura,
+     lançamentos duplicados (destacados em amarelo) e dicas do que pode ser.
+4. **Próximas faturas**: projeção das parcelas que ainda vão vencer.
+5. **Categorias que aprendem**: ao corrigir a categoria de um lançamento, o app guarda a regra e
+   aplica automaticamente nos próximos do mesmo estabelecimento.
+6. **Errou a importação?** Mais → Importar fatura ou extrato → "Importações recentes" → **Desfazer**.
+
+Formatos aceitos: **CSV** (Nubank fatura e conta, e CSVs com colunas de data, descrição e valor) e **OFX**.
+PDF ainda não é aceito.
+
 ### Testar no tablet/celular (mesma rede Wi-Fi)
 Ao rodar `npm run dev`, aparece um endereço "Network" (ex.: `http://192.168.0.10:3000`).
 Abra esse endereço no navegador do tablet. *A instalação na tela inicial só funciona
@@ -85,6 +102,13 @@ npm test
   compras *no dia* do fechamento ou depois vão para a próxima. A fatura leva o nome do mês de vencimento.
 - **Parcelas**: o valor total é dividido igualmente; os centavos que sobram ficam na 1ª parcela.
 - **Pagamento de fatura** não conta como gasto (as compras do cartão já contaram).
+- **Conferência**: soma da fatura = compras à vista + parcelas + tarifas/juros − estornos
+  (pagamentos não entram). Diferença = total digitado − soma.
+- **Duplicados**: mesma data/valor/descrição vindos de lugares diferentes, a mesma parcela duas
+  vezes, ou um lançamento manual com o mesmo valor de um importado (até 5 dias de distância).
+  Duas linhas iguais no mesmo arquivo do banco são consideradas compras reais.
+- **Projeção**: para cada compra parcelada, a partir da parcela mais recente, as restantes caem
+  uma por mês nas próximas faturas.
 
 ## Segurança
 - Senhas de banco **nunca** são guardadas.

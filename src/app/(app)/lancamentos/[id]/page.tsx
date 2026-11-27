@@ -22,6 +22,9 @@ export default async function EditarLancamentoPage({ params }: { params: Promise
         subtitle={tx.installment_total ? `Parcela ${tx.installment_number}/${tx.installment_total} — a edição vale só para esta parcela` : undefined}
       />
       <TransactionForm accounts={accounts} categories={categories} today={todayISO()} initial={tx} />
+      <p className="mt-3 text-sm text-muted">
+        💡 Ao trocar a categoria, o app aprende: os próximos lançamentos deste estabelecimento já virão com a categoria certa.
+      </p>
       <form className="mt-4">
         <input type="hidden" name="id" value={tx.id} />
         <input type="hidden" name="mes" value={mes} />

@@ -7,6 +7,7 @@ export const metadata = { title: "Mais" };
 const items = [
   { href: "/mais/contas", icon: "🏦", title: "Contas e cartões", desc: "Nubank, Bradesco, dinheiro; fechamento e vencimento" },
   { href: "/mais/categorias", icon: "🏷️", title: "Categorias", desc: "Criar, renomear e mudar cores" },
+  { href: "/importar", icon: "⬆️", title: "Importar fatura ou extrato", desc: "Arquivos CSV ou OFX do banco" },
 ];
 
 export default function MaisPage() {

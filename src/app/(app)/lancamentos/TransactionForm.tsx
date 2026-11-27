@@ -4,7 +4,8 @@ import { useActionState, useState } from "react";
 import { DateInput } from "@/components/DateInput";
 import { FormError } from "@/components/ui";
 import { centsToDecimalBR } from "@/lib/csv";
-import type { Account, Category, Transaction } from "@/lib/types";
+import { capitalize, monthLabel, shiftMonth } from "@/lib/month";
+import type { Account, Category, Transaction, TransactionKind } from "@/lib/types";
 import { saveTransaction, type FormState } from "./actions";
 
 interface Props {
@@ -12,13 +13,19 @@ interface Props {
   categories: Category[];
   today: string;
   initial?: Transaction;
+  defaultAccountId?: string;
 }
 
+const KIND_OPTIONS: [TransactionKind, string][] = [
+  ["normal", "Compra à vista"], ["installment", "Parcela"], ["fee", "Tarifa"],
+  ["interest", "Juros / IOF"], ["refund", "Estorno / crédito"], ["payment", "Pagamento de fatura"],
+];
+
 /** Formulário de lançamento manual (novo ou edição). */
-export function TransactionForm({ accounts, categories, today, initial }: Props) {
+export function TransactionForm({ accounts, categories, today, initial, defaultAccountId }: Props) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveTransaction, {});
   const [type, setType] = useState<"expense" | "income">(initial && initial.amount_cents > 0 ? "income" : "expense");
-  const [accountId, setAccountId] = useState(initial?.account_id ?? accounts[0]?.id ?? "");
+  const [accountId, setAccountId] = useState(initial?.account_id ?? (accounts.some((a) => a.id === defaultAccountId) ? defaultAccountId! : accounts[0]?.id ?? ""));
   const isCard = accounts.find((a) => a.id === accountId)?.type === "credit_card";
   const cats = categories.filter((c) => c.kind === type);
 
@@ -66,6 +73,26 @@ export function TransactionForm({ accounts, categories, today, initial }: Props)
             {Array.from({ length: 23 }, (_, i) => i + 2).map((n) => <option key={n} value={n}>{n}x (valor total dividido)</option>)}
           </select>
         </label>
+      )}
+
+      {isCard && initial && (
+        <div className="grid grid-cols-2 gap-3">
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-medium">Fatura de</span>
+            <select name="statement_month" defaultValue={initial.statement_month?.slice(0, 7) ?? ""} className="input">
+              <option value="">Automático</option>
+              {Array.from({ length: 7 }, (_, i) => shiftMonth((initial.statement_month ?? initial.date).slice(0, 7), i - 3)).map((m) => (
+                <option key={m} value={m}>{capitalize(monthLabel(m))}</option>
+              ))}
+            </select>
+          </label>
+          <label className="flex flex-col gap-1">
+            <span className="text-sm font-medium">Tipo</span>
+            <select name="kind" defaultValue={initial.kind} className="input">
+              {KIND_OPTIONS.map(([k, label]) => <option key={k} value={k}>{label}</option>)}
+            </select>
+          </label>
+        </div>
       )}
 
       <label className="flex flex-col gap-1">

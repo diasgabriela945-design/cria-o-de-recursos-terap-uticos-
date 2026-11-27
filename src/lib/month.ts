@@ -40,3 +40,8 @@ export function monthLabel(month: string): string {
   const [y, m] = month.split("-").map(Number);
   return `${NOMES[m - 1]} de ${y}`;
 }
+
+/** "novembro de 2026" -> "Novembro de 2026" */
+export function capitalize(s: string): string {
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}

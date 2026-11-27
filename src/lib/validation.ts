@@ -3,7 +3,7 @@
  * poderem ser testadas automaticamente. Mensagens em português.
  */
 import { parseBRL } from "./format";
-import type { AccountType, CategoryKind } from "./types";
+import type { AccountType, CategoryKind, TransactionKind } from "./types";
 
 type Result<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -19,6 +19,8 @@ export interface TransactionInput {
   category_id: string | null;
   notes: string | null;
   installments: number; // 1 = à vista
+  statement_month: string | null; // "AAAA-MM" escolhido na edição (cartões)
+  kind: TransactionKind | null; // tipo escolhido na edição (cartões)
 }
 
 export function parseTransactionForm(fd: FormData): Result<TransactionInput> {
@@ -36,6 +38,11 @@ export function parseTransactionForm(fd: FormData): Result<TransactionInput> {
   const installments = Number(str(fd, "installments") || "1");
   if (!Number.isInteger(installments) || installments < 1 || installments > 48)
     return { ok: false, error: "Número de parcelas deve ser entre 1 e 48." };
+  const sm = str(fd, "statement_month");
+  if (sm && !/^\d{4}-(0[1-9]|1[0-2])$/.test(sm)) return { ok: false, error: "Mês da fatura inválido." };
+  const kindRaw = str(fd, "kind");
+  const kinds = ["normal", "installment", "fee", "interest", "refund", "payment"];
+  if (kindRaw && !kinds.includes(kindRaw)) return { ok: false, error: "Tipo inválido." };
   const abs = Math.abs(value);
   return {
     ok: true,
@@ -48,6 +55,8 @@ export function parseTransactionForm(fd: FormData): Result<TransactionInput> {
       category_id: str(fd, "category_id") || null,
       notes: str(fd, "notes") || null,
       installments,
+      statement_month: sm || null,
+      kind: (kindRaw || null) as TransactionKind | null,
     },
   };
 }

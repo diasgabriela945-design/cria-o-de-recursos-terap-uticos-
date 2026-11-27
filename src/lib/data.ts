@@ -62,3 +62,54 @@ export async function getTransaction(id: string): Promise<Transaction | null> {
   const { data } = await supabase.from("transactions").select("*").eq("id", id).maybeSingle();
   return data ? { ...data, amount_cents: Number(data.amount_cents) } : null;
 }
+
+// ------------------------------------------------------------- etapa (c)
+
+export async function getRules(): Promise<{ pattern: string; category_id: string }[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("category_rules").select("pattern, category_id");
+  return data ?? [];
+}
+
+/** Lançamentos de uma fatura (cartão + mês "AAAA-MM"). */
+export async function getStatementTransactions(accountId: string, month: string): Promise<Transaction[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transactions").select("*")
+    .eq("account_id", accountId).eq("statement_month", `${month}-01`)
+    .order("date").order("created_at");
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((t) => ({ ...t, amount_cents: Number(t.amount_cents) }));
+}
+
+/** Lançamentos do cartão a partir de um mês (para a projeção das próximas faturas). */
+export async function getCardTransactionsFrom(accountId: string, fromMonth: string): Promise<Transaction[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("transactions").select("*")
+    .eq("account_id", accountId).gte("statement_month", `${fromMonth}-01`);
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((t) => ({ ...t, amount_cents: Number(t.amount_cents) }));
+}
+
+export async function getStatementTotal(accountId: string, month: string): Promise<number | null> {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("statements").select("informed_total_cents")
+    .eq("account_id", accountId).eq("month", `${month}-01`).maybeSingle();
+  return data ? Number(data.informed_total_cents) : null;
+}
+
+export async function getRecentImports() {
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("imports").select("id, filename, created_at, account_id, transactions(count)")
+    .order("created_at", { ascending: false }).limit(10);
+  return (data ?? []).map((i) => ({
+    id: i.id as string,
+    filename: i.filename as string,
+    created_at: i.created_at as string,
+    account_id: i.account_id as string,
+    count: (i.transactions as unknown as { count: number }[])?.[0]?.count ?? 0,
+  }));
+}
