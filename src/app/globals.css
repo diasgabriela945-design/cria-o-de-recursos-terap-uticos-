@@ -19,6 +19,10 @@
   --success-soft: #dcfce7;
   --warning: #b45309;
   --warning-soft: #fef3c7;
+  /* gráficos (validados para daltonismo e contraste) */
+  --chart-income: #257de0;
+  --chart-expense: #db2777;
+  --chart-grid: #ece3e8;
   color-scheme: light;
 }
 
@@ -38,6 +42,9 @@
     --success-soft: #12301d;
     --warning: #fbbf24;
     --warning-soft: #3a2a0c;
+    --chart-income: #338ced;
+    --chart-expense: #ec4899;
+    --chart-grid: #33262e;
     color-scheme: dark;
   }
 }
@@ -57,6 +64,9 @@
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);
   --color-warning-soft: var(--warning-soft);
+  --color-chart-income: var(--chart-income);
+  --color-chart-expense: var(--chart-expense);
+  --color-chart-grid: var(--chart-grid);
   --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 

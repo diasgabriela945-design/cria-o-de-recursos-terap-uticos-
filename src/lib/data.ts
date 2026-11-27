@@ -4,6 +4,7 @@
  */
 import { cache } from "react";
 import { DEFAULT_CATEGORIES } from "./categories";
+import { currentMonth, shiftMonth } from "./month";
 import { createClient } from "./supabase/server";
 import type { Account, Category, Transaction } from "./types";
 
@@ -111,5 +112,44 @@ export async function getRecentImports() {
     created_at: i.created_at as string,
     account_id: i.account_id as string,
     count: (i.transactions as unknown as { count: number }[])?.[0]?.count ?? 0,
+  }));
+}
+
+// ------------------------------------------------------------- etapa (e)
+
+export interface Budget { id: string; category_id: string; month: string; limit_cents: number }
+
+/**
+ * Orçamentos do mês ("AAAA-MM"). No mês atual, se ainda não houver nenhum,
+ * copia automaticamente os limites do mês anterior (assim o orçamento "continua").
+ */
+export async function getBudgets(month: string): Promise<Budget[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("budgets").select("*").eq("month", `${month}-01`);
+  const rows = (data ?? []).map((b) => ({ ...b, limit_cents: Number(b.limit_cents) }));
+  if (rows.length > 0 || month !== currentMonth()) return rows;
+  const { data: prev } = await supabase.from("budgets").select("category_id, limit_cents").eq("month", `${shiftMonth(month, -1)}-01`);
+  if (!prev?.length) return [];
+  const { data: copied } = await supabase
+    .from("budgets").insert(prev.map((p) => ({ category_id: p.category_id, limit_cents: p.limit_cents, month: `${month}-01` }))).select("*");
+  return (copied ?? []).map((b) => ({ ...b, limit_cents: Number(b.limit_cents) }));
+}
+
+export interface Goal {
+  id: string; name: string; target_cents: number; deadline: string | null; color: string;
+  contributions: { id: string; date: string; amount_cents: number }[];
+}
+
+export async function getGoals(): Promise<Goal[]> {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("goals").select("id, name, target_cents, deadline, color, goal_contributions(id, date, amount_cents)")
+    .order("created_at");
+  if (error) throw new Error(error.message);
+  return (data ?? []).map((g) => ({
+    id: g.id, name: g.name, target_cents: Number(g.target_cents), deadline: g.deadline, color: g.color,
+    contributions: ((g.goal_contributions ?? []) as { id: string; date: string; amount_cents: number }[])
+      .map((c) => ({ ...c, amount_cents: Number(c.amount_cents) }))
+      .sort((a, b) => (a.date < b.date ? 1 : -1)),
   }));
 }

@@ -15,6 +15,10 @@ describe("totals", () => {
     const r = totals([tx("2026-11-10", -100000, "payment" as never), tx("2026-11-02", -3000)]);
     expect(r.expenseCents).toBe(3000);
   });
+  it("estorno diminui as saídas (não é entrada)", () => {
+    const r = totals([tx("2026-11-12", -3990), tx("2026-11-18", 3990, "refund" as never), tx("2026-11-05", 100000)]);
+    expect(r).toEqual({ incomeCents: 100000, expenseCents: 0, balanceCents: 100000 });
+  });
   it("lista vazia dá zero", () => {
     expect(totals([])).toEqual({ incomeCents: 0, expenseCents: 0, balanceCents: 0 });
   });

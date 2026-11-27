@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/PageHeader";
 export const metadata = { title: "Mais" };
 
 const items = [
+  { href: "/orcamento", icon: "📊", title: "Orçamento do mês", desc: "Limite por categoria, com alertas de 80% e 100%" },
+  { href: "/metas", icon: "🎯", title: "Metas de economia", desc: "Junte dinheiro para seus objetivos" },
   { href: "/mais/contas", icon: "🏦", title: "Contas e cartões", desc: "Nubank, Bradesco, dinheiro; fechamento e vencimento" },
   { href: "/mais/categorias", icon: "🏷️", title: "Categorias", desc: "Criar, renomear e mudar cores" },
   { href: "/importar", icon: "⬆️", title: "Importar fatura ou extrato", desc: "Arquivos CSV ou OFX do banco" },

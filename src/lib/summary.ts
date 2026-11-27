@@ -12,13 +12,16 @@ export interface Totals {
 /**
  * Soma entradas e saídas. Pagamentos de fatura (kind = "payment") são ignorados,
  * porque o gasto já foi contado nas compras do cartão — senão contaria duas vezes.
+ * Estornos (kind = "refund") diminuem as saídas em vez de contar como entrada.
  */
 export function totals(txs: Tx[]): Totals {
   let income = 0;
   let expense = 0;
   for (const t of txs) {
     if (t.kind === "payment") continue;
-    if (t.amount_cents > 0) income += t.amount_cents;
+    // Estorno não é dinheiro recebido: ele diminui as saídas.
+    if (t.kind === "refund") expense -= t.amount_cents;
+    else if (t.amount_cents > 0) income += t.amount_cents;
     else expense += -t.amount_cents;
   }
   return { incomeCents: income, expenseCents: expense, balanceCents: income - expense };

@@ -4,7 +4,7 @@ App pessoal de controle financeiro (uso exclusivo de uma pessoa). Funciona no
 celular, no tablet e no computador, e pode ser instalado na tela inicial (PWA).
 
 > Este README será completado ao final do projeto (backup, publicação etc.).
-> Já pronto: **(a)** estrutura e login · **(b)** lançamentos, contas/cartões, categorias e exportação CSV · **(c)** aba Fatura com importação de arquivo.
+> Já pronto: **(a)** estrutura e login · **(b)** lançamentos, contas/cartões, categorias e exportação CSV · **(c)** aba Fatura com importação de arquivo · **(e)** painel, orçamento e metas.
 
 ## Tecnologias
 - **Next.js + TypeScript**: telas e servidor no mesmo projeto.
@@ -83,6 +83,15 @@ Abra http://localhost:3000 no navegador e entre com o e-mail e a senha que você
    aplica automaticamente nos próximos do mesmo estabelecimento.
 6. **Errou a importação?** Mais → Importar fatura ou extrato → "Importações recentes" → **Desfazer**.
 
+### Painel, orçamento e metas
+- **Início (painel)**: alertas de orçamento, entradas/saídas/saldo do mês, saldo de cada conta,
+  fatura atual de cada cartão, gastos por categoria e gráfico dos últimos 6 meses
+  (toque em "Ver em tabela" para ver os números).
+- **Mais → Orçamento do mês**: defina um limite por categoria. O app avisa ao passar de **80%** (⚠️)
+  e de **100%** (🚨). No mês atual, se nada foi definido, os limites do mês anterior são copiados.
+- **Mais → Metas de economia**: crie metas (valor e prazo), registre quanto guardou ou retirou e
+  acompanhe a barra de progresso. Com prazo, o app calcula quanto guardar por mês.
+
 Formatos aceitos: **CSV** (Nubank fatura e conta, e CSVs com colunas de data, descrição e valor) e **OFX**.
 PDF ainda não é aceito.
 
@@ -107,6 +116,9 @@ npm test
 - **Duplicados**: mesma data/valor/descrição vindos de lugares diferentes, a mesma parcela duas
   vezes, ou um lançamento manual com o mesmo valor de um importado (até 5 dias de distância).
   Duas linhas iguais no mesmo arquivo do banco são consideradas compras reais.
+- **Gastos e saídas**: estornos diminuem as saídas (não contam como entrada).
+- **Orçamento**: % usado = gasto da categoria no mês ÷ limite; alerta em 80% e estouro em 100%.
+- **Metas**: guardado = soma dos aportes − retiradas; por mês = quanto falta ÷ meses até o prazo.
 - **Projeção**: para cada compra parcelada, a partir da parcela mais recente, as restantes caem
   uma por mês nas próximas faturas.
 
