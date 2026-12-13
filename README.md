@@ -218,9 +218,10 @@ Seus dados ficam no Supabase (na nuvem), não no computador. Mesmo assim, faça 
   investimentos). Guarde em lugar seguro (ex.: Google Drive pessoal) e **não compartilhe** — ele
   contém seus dados financeiros. Para restaurar a partir dele, peça ajuda a um desenvolvedor.
 - **Planilha (CSV)**: **Mais → Exportar tudo (backup CSV)** — todos os lançamentos, abre no Excel.
-- **Supabase**: o plano gratuito **pausa projetos sem uso por 7 dias**. Se o app parar de conectar
-  depois de um tempo parado, entre em https://supabase.com, abra o projeto e clique em
-  **Restore project**. Os dados continuam lá.
+- **Supabase**: o plano gratuito **pausa projetos sem uso por 7 dias**. Para evitar isso, a Vercel
+  chama `/api/keepalive` uma vez por dia (configurado em `vercel.json`), o que mantém o banco ativo.
+  Se mesmo assim ele pausar, o app mostra a página **"O banco de dados não respondeu"**: entre em
+  https://supabase.com, abra o projeto e clique em **Restore project**. Os dados continuam lá.
 
 ---
 
@@ -277,6 +278,7 @@ Se no futuro quiser conexão automática, a opção gratuita estudada é a Plugg
 | Digito e nada acontece no Git Bash | O app está ligado (sem `$` no final) ou o Bloco de Notas está aberto. Aperte **Ctrl + C** ou feche o Bloco de Notas. |
 | `CERT_NOT_YET_VALID` no `npm install` | Data/hora do Windows errada. Sincronize o relógio e rode `rm -rf node_modules` e `npm install`. |
 | "Não foi possível conectar ao banco de dados" | Confira o `.env.local` (um só `https://`, chave completa, sem espaços) e reinicie com `npm run dev`. Online: confira as variáveis na Vercel. Projeto pausado? Veja a seção 8. |
+| "O banco de dados não respondeu" ou erro `504 MIDDLEWARE_INVOCATION_TIMEOUT` | Projeto do Supabase pausado: supabase.com → projeto → **Restore project**, espere alguns minutos e tente de novo. |
 | "E-mail ou senha incorretos" | Recrie a usuária no Supabase (Authentication → Users) com **Auto Confirm User**. |
 | Aviso amarelo "Falta atualizar o banco de dados" | Rode o arquivo `.sql` indicado no SQL Editor do Supabase. |
 | `cp: target ... is not a directory` | Espaço a mais no comando: é `.env.example` tudo junto. |
